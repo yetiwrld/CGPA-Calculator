@@ -4,6 +4,8 @@ A polished, responsive academic dashboard for Nigerian university students. Grad
 
 Built with **HTML, CSS and vanilla JavaScript** — no backend, no database, no paid API.
 
+**Live app:** https://joyful-phoenix-6464df.netlify.app/
+
 ---
 
 ## Features
@@ -112,10 +114,17 @@ No build step or package installation is required.
 
 ## How to run
 
-### Option 1 — Open directly
+### Option 1 — Live app (no install)
+Open the deployed version:
+
+```text
+https://joyful-phoenix-6464df.netlify.app/
+```
+
+### Option 2 — Open directly
 Double-click `index.html` or open it in a modern browser. The application works directly from the file system.
 
-### Option 2 — Local server (recommended)
+### Option 3 — Local server (recommended for development)
 From the project folder, run:
 
 ```bash
@@ -132,7 +141,17 @@ You can use any static file server you prefer.
 
 ---
 
-## Deploying to GitHub Pages
+## Deployment
+
+The project is deployed on Netlify:
+
+```text
+https://joyful-phoenix-6464df.netlify.app/
+```
+
+It is a static site with relative asset paths, so no build step is needed. To redeploy, upload the project folder to Netlify (or connect the repository) with the publish directory set to the project root.
+
+### GitHub Pages (alternative)
 
 1. Create a new GitHub repository and upload `index.html`, `style.css`, `script.js` and `README.md` to the repository root.
 2. Open **Settings → Pages** in the repository.
