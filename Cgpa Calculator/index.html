@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GradePoint is a clean, offline student GPA and CGPA calculator using the Nigerian 5.0 grading system. Track semesters, courses and academic history.">
+  <meta name="theme-color" content="#F8FAFC">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%232563EB'/%3E%3Cpath%20d='M32%2016%2012%2026l20%2010%2020-10Z'%20fill='%23fff'/%3E%3Cpath%20d='M20%2032v9c0%204%205.4%207%2012%207s12-3%2012-7v-9l-12%206Z'%20fill='%23fff'/%3E%3C/svg%3E">
+  <title>GradePoint — Student GPA &amp; CGPA Calculator</title>
+
+  <!-- Apply the saved theme before the first paint to avoid a flash of the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('gradepoint.theme');
+        var theme = stored === 'light' || stored === 'dark'
+          ? stored
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (error) { /* Storage can be unavailable in private modes. */ }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+          <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path>
+          <path d="M22 10v6"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>GradePoint</strong>
+        <small>Academic calculator</small>
+      </span>
+    </div>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <p class="nav-label">Workspace</p>
+      <button class="nav-item" type="button" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" type="button" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"></path>
+          <path d="m7 15 4-5 4 3 5-7"></path>
+        </svg>
+        <span>History</span>
+      </button>
+      <button class="nav-item" type="button" data-view="report">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+          <path d="M14 2v6h6"></path>
+          <path d="M8 13h8M8 17h6"></path>
+        </svg>
+        <span>Report</span>
+      </button>
+      <button class="nav-item" type="button" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="mini-profile">
+        <span class="avatar" id="sidebarAvatar" aria-hidden="true">GP</span>
+        <div class="mini-profile-text">
+          <strong id="sidebarName">Your profile</strong>
+          <span id="sidebarMatric">Add your details</span>
+        </div>
+      </div>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+        </svg>
+      </button>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation menu" hidden></button>
+
+  <!-- ================= Main area ================= -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+        <div class="page-heading">
+          <h1 id="viewTitle">Dashboard</h1>
+          <p id="viewSubtitle">Your academic overview</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="semester-picker">
+          <span class="picker-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+              <path d="M16 3v4M8 3v4M3 11h18"></path>
+            </svg>
+          </span>
+          <select id="semesterSelect" aria-label="Active semester"></select>
+          <button class="icon-btn" id="manageSemestersBtn" type="button" aria-label="Manage academic sessions and semesters" title="Manage sessions &amp; semesters">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h10M18 18h2"></path>
+              <circle cx="16" cy="6" r="2"></circle>
+              <circle cx="8" cy="12" r="2"></circle>
+              <circle cx="16" cy="18" r="2"></circle>
+            </svg>
+          </button>
+        </div>
+        <button class="btn btn-primary" id="addCourseBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>Add course</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= Dashboard ================= -->
+      <section class="view" data-view-panel="dashboard">
+        <div class="demo-banner" id="demoBanner" hidden>
+          <span class="demo-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 16v-4M12 8h.01"></path>
+            </svg>
+          </span>
+          <p><strong>Sample data is loaded.</strong> Explore the dashboard, then start fresh whenever you are ready.</p>
+          <button class="btn btn-ghost btn-sm" id="clearDemoBtn" type="button">Start fresh</button>
+        </div>
+
+        <div class="welcome-row">
+          <div>
+            <h2 class="greeting" id="greeting">Welcome back</h2>
+            <p class="welcome-sub" id="welcomeSub">Here is how your semester is going.</p>
+            <div class="profile-chips" id="profileChips"></div>
+          </div>
+          <button class="btn btn-secondary" id="editProfileBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            <span>Edit profile</span>
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-icon stat-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"></path>
+                  <path d="m7 14 4-4 4 3 5-6"></path>
+                </svg>
+              </span>
+              <span class="stat-label">Semester GPA</span>
+            </div>
+            <p class="stat-value num" id="statGpa">—</p>
+            <p class="stat-sub" id="statGpaSub">Add courses to calculate</p>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-icon stat-icon--violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+                  <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path>
+                </svg>
+              </span>
+              <span class="stat-label">Overall CGPA</span>
+            </div>
+            <p class="stat-value num" id="statCgpa">—</p>
+            <p class="stat-sub" id="statCgpaSub">No completed semesters yet</p>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-icon stat-icon--green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+                </svg>
+              </span>
+              <span class="stat-label">Total credit units</span>
+            </div>
+            <p class="stat-value num" id="statUnits">0</p>
+            <p class="stat-sub" id="statUnitsSub">No courses recorded</p>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-icon stat-icon--amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                  <path d="M16 3v4M8 3v4M3 11h18"></path>
+                  <path d="M8 15h2M14 15h2"></path>
+                </svg>
+              </span>
+              <span class="stat-label">Semesters completed</span>
+            </div>
+            <p class="stat-value num" id="statSemesters">0</p>
+            <p class="stat-sub" id="statSemestersSub">No semesters graded yet</p>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="card courses-card">
+            <div class="card-head">
+              <div>
+                <h2>Course register</h2>
+                <p id="courseRegisterSub">Courses for the active semester</p>
+              </div>
+              <span class="count-badge" id="courseCount">0 courses</span>
+            </div>
+            <div id="courseContent"></div>
+            <p class="course-formula">Quality points = credit units × grade point &nbsp;·&nbsp; GPA = total quality points ÷ total credit units</p>
+          </article>
+
+          <div class="side-stack">
+            <article class="card snapshot-card">
+              <div class="card-head">
+                <div>
+                  <h2>Semester snapshot</h2>
+                  <p id="snapshotSemester">Active semester</p>
+                </div>
+                <span class="status-dot" title="Active semester"></span>
+              </div>
+              <dl class="snapshot-list">
+                <div><dt>Credit units</dt><dd class="num" id="snapshotUnits">0</dd></div>
+                <div><dt>Quality points</dt><dd class="num" id="snapshotPoints">0</dd></div>
+                <div><dt>Courses</dt><dd class="num" id="snapshotCourses">0</dd></div>
+                <div><dt>Semester GPA</dt><dd class="num" id="snapshotGpa">—</dd></div>
+              </dl>
+              <div class="gpa-meter" aria-hidden="true">
+                <div class="gpa-meter-head"><span>GPA out of 5.00</span><span class="num" id="gpaMeterValue">0%</span></div>
+                <div class="meter-track"><span class="meter-fill" id="gpaMeterFill"></span></div>
+              </div>
+              <div class="snapshot-footer">
+                <span class="badge badge-class" id="cgpaBadge">Not calculated</span>
+                <span class="snapshot-overall">Overall CGPA <strong class="num" id="snapshotCgpa">—</strong></span>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2>GPA trend</h2>
+                  <p>Semester GPA on the 5.00 scale</p>
+                </div>
+                <button class="text-link" type="button" data-view-link="history">History →</button>
+              </div>
+              <div id="dashboardChart"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= History ================= -->
+      <section class="view" data-view-panel="history" hidden>
+        <article class="card history-hero">
+          <div class="history-hero-main">
+            <p class="eyebrow">Cumulative GPA</p>
+            <p class="hero-gpa num" id="historyCgpa">—</p>
+            <span class="badge badge-class" id="historyClass">Not calculated</span>
+            <p class="hero-caption" id="historyCaption">Your CGPA uses combined quality points and credit units from every graded semester.</p>
+          </div>
+          <div class="history-hero-stats">
+            <div><span>Credit units</span><strong class="num" id="historyUnits">0</strong></div>
+            <div><span>Quality points</span><strong class="num" id="historyPoints">0</strong></div>
+            <div><span>Semesters graded</span><strong class="num" id="historySemesters">0</strong></div>
+          </div>
+        </article>
+
+        <article class="card chart-card chart-card--large">
+          <div class="card-head">
+            <div>
+              <h2>GPA by semester</h2>
+              <p>Every graded semester, in academic order</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-print-report>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8" rx="1"></rect>
+              </svg>
+              <span>Print report</span>
+            </button>
+          </div>
+          <div id="historyChart"></div>
+        </article>
+
+        <div id="historyList"></div>
+      </section>
+
+      <!-- ================= Report ================= -->
+      <section class="view" data-view-panel="report" hidden>
+        <div class="card report-toolbar">
+          <div>
+            <h2>Academic performance report</h2>
+            <p>A clean, print-ready summary of your results. Use your browser's print dialog to save it as a PDF.</p>
+          </div>
+          <button class="btn btn-primary" id="printReportBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8" rx="1"></rect>
+            </svg>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+        <div id="reportPreview"></div>
+      </section>
+
+      <!-- ================= Settings ================= -->
+      <section class="view" data-view-panel="settings" hidden>
+        <div class="settings-grid">
+          <article class="card settings-card settings-card--wide">
+            <div class="card-head">
+              <div>
+                <h2>Student profile</h2>
+                <p>These details appear on your dashboard and printed report.</p>
+              </div>
+            </div>
+            <form id="profileForm" class="profile-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="profileName">Full name</label>
+                  <input id="profileName" name="name" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Adaeze Okafor">
+                  <p class="field-error" id="profileNameError"></p>
+                </div>
+                <div class="field">
+                  <label for="profileMatric">Matriculation number</label>
+                  <input id="profileMatric" name="matric" type="text" autocomplete="off" maxlength="30" placeholder="e.g. CSC/2024/0148">
+                  <p class="field-error" id="profileMatricError"></p>
+                </div>
+                <div class="field">
+                  <label for="profileDepartment">Department</label>
+                  <input id="profileDepartment" name="department" type="text" autocomplete="organization" maxlength="60" placeholder="e.g. Computer Science">
+                  <p class="field-error" id="profileDepartmentError"></p>
+                </div>
+                <div class="field">
+                  <label for="profileLevel">Level</label>
+                  <select id="profileLevel" name="level">
+                    <option value="100 Level">100 Level</option>
+                    <option value="200 Level">200 Level</option>
+                    <option value="300 Level">300 Level</option>
+                    <option value="400 Level">400 Level</option>
+                    <option value="500 Level">500 Level</option>
+                    <option value="600 Level">600 Level</option>
+                  </select>
+                  <p class="field-error" id="profileLevelError"></p>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save profile</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card settings-card">
+            <div class="card-head">
+              <div>
+                <h2>Appearance</h2>
+                <p>Choose how GradePoint looks on this device.</p>
+              </div>
+            </div>
+            <div class="theme-options" role="group" aria-label="Theme">
+              <button class="theme-option" type="button" data-theme-value="light">
+                <span class="theme-swatch theme-swatch--light" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="theme-option-text"><strong>Light</strong><small>Bright and clear</small></span>
+                <span class="theme-check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"></path></svg>
+                </span>
+              </button>
+              <button class="theme-option" type="button" data-theme-value="dark">
+                <span class="theme-swatch theme-swatch--dark" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="theme-option-text"><strong>Dark</strong><small>Easy on the eyes</small></span>
+                <span class="theme-check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"></path></svg>
+                </span>
+              </button>
+            </div>
+          </article>
+
+          <article class="card settings-card">
+            <div class="card-head">
+              <div>
+                <h2>Grading scale</h2>
+                <p>Nigerian 5.00 grading system used in all calculations.</p>
+              </div>
+            </div>
+            <table class="grade-scale-table">
+              <thead><tr><th scope="col">Grade</th><th scope="col">Point</th><th scope="col">Description</th></tr></thead>
+              <tbody>
+                <tr><td><span class="grade grade-a">A</span></td><td class="num">5</td><td>Excellent</td></tr>
+                <tr><td><span class="grade grade-b">B</span></td><td class="num">4</td><td>Very good</td></tr>
+                <tr><td><span class="grade grade-c">C</span></td><td class="num">3</td><td>Good</td></tr>
+                <tr><td><span class="grade grade-d">D</span></td><td class="num">2</td><td>Fair</td></tr>
+                <tr><td><span class="grade grade-e">E</span></td><td class="num">1</td><td>Pass</td></tr>
+                <tr><td><span class="grade grade-f">F</span></td><td class="num">0</td><td>Fail</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card settings-card settings-card--wide">
+            <div class="card-head">
+              <div>
+                <h2>Data &amp; storage</h2>
+                <p>Your records are stored only in this browser. Nothing is uploaded to a server.</p>
+              </div>
+            </div>
+            <div class="data-actions">
+              <div class="data-action-row">
+                <div><strong>Export your data</strong><p>Download a JSON backup of your profile, sessions and courses.</p></div>
+                <button class="btn btn-secondary" id="exportDataBtn" type="button">Export JSON</button>
+              </div>
+              <div class="data-action-row data-action-row--danger">
+                <div><strong>Reset everything</strong><p>Delete your profile, all sessions and all course records from this browser.</p></div>
+                <button class="btn btn-danger" id="resetDataBtn" type="button">Reset all data</button>
+              </div>
+            </div>
+            <p class="settings-note">GradePoint works offline after the fonts load. Clearing your browser storage will also remove your saved records.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>GradePoint · GPA &amp; CGPA calculator</span>
+      <span>Your data stays in this browser.</span>
+    </footer>
+  </div>
+
+  <!-- ================= Course dialog ================= -->
+  <dialog class="modal" id="courseDialog" aria-labelledby="courseDialogTitle">
+    <form id="courseForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <h2 id="courseDialogTitle">Add course</h2>
+          <p id="courseContext">Active semester</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="courseCode">Course code</label>
+            <input id="courseCode" name="code" type="text" maxlength="15" autocomplete="off" spellcheck="false" placeholder="e.g. CSC 201">
+            <p class="field-error" id="courseCodeError"></p>
+          </div>
+          <div class="field">
+            <label for="courseTitle">Course title</label>
+            <input id="courseTitle" name="title" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Computer Programming I">
+            <p class="field-error" id="courseTitleError"></p>
+          </div>
+          <div class="field">
+            <label for="courseUnits">Credit units</label>
+            <input id="courseUnits" name="units" type="number" min="1" max="12" step="1" inputmode="numeric" placeholder="3">
+            <p class="field-error" id="courseUnitsError"></p>
+          </div>
+          <div class="field">
+            <label for="courseGrade">Grade</label>
+            <select id="courseGrade" name="grade">
+              <option value="">Select grade</option>
+              <option value="A">A — 5 points</option>
+              <option value="B">B — 4 points</option>
+              <option value="C">C — 3 points</option>
+              <option value="D">D — 2 points</option>
+              <option value="E">E — 1 point</option>
+              <option value="F">F — 0 points</option>
+            </select>
+            <p class="field-error" id="courseGradeError"></p>
+          </div>
+        </div>
+        <div class="quality-preview">
+          <span>Quality points for this course</span>
+          <strong class="num" id="qualityPreview">—</strong>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="courseSubmitBtn">Add course</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= Manage sessions dialog ================= -->
+  <dialog class="modal modal--wide" id="manageDialog" aria-labelledby="manageDialogTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="manageDialogTitle">Sessions &amp; semesters</h2>
+        <p>Add, rename or remove academic sessions and semesters.</p>
+      </div>
+      <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form class="add-session-form" id="addSessionForm" novalidate>
+        <label for="sessionName">New academic session</label>
+        <div class="inline-form">
+          <input id="sessionName" type="text" maxlength="20" placeholder="e.g. 2027/2028" autocomplete="off">
+          <button class="btn btn-secondary" type="submit">Add session</button>
+        </div>
+        <p class="field-error" id="sessionError"></p>
+      </form>
+      <div class="manage-body" id="manageBody"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" type="button" data-close-dialog>Done</button>
+    </div>
+  </dialog>
+
+  <!-- ================= Text prompt dialog ================= -->
+  <dialog class="modal modal--sm" id="promptDialog" aria-labelledby="promptTitle">
+    <form id="promptForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <h2 id="promptTitle">Rename</h2>
+          <p id="promptDescription"></p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="promptInput" id="promptLabel">Name</label>
+          <input id="promptInput" type="text" maxlength="60" autocomplete="off">
+          <p class="field-error" id="promptError"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" data-close-dialog>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="promptSubmitBtn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= Confirmation dialog ================= -->
+  <dialog class="modal modal--sm" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="confirmTitle">Are you sure?</h2>
+        <p id="confirmDescription">This action cannot be undone.</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-message" id="confirmMessage"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close-dialog>Cancel</button>
+      <button class="btn btn-danger" type="button" id="confirmBtn">Delete</button>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Printable report is populated on demand so the print output stays clean. -->
+  <div class="print-document" id="printDocument" aria-hidden="true"></div>
+
+  <noscript>
+    <div class="noscript-warning">GradePoint needs JavaScript to calculate your GPA. Please enable JavaScript and reload the page.</div>
+  </noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
